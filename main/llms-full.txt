@@ -2462,21 +2462,22 @@ secrets_filter = true
 
 Matches each command against a set of built-in regular expressions, and refuses to save it if any of them match. The patterns currently cover:
 
-| Service            | Matches                                                                                                                                                                                                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AWS                | Access key IDs, commands setting `AWS_SECRET_ACCESS_KEY` or `AWS_SESSION_TOKEN`, and Amazon Bedrock API keys                                                                                                                                                     |
-| Azure              | Commands setting `AZURE_*_KEY`, and Entra ID client secrets                                                                                                                                                                                                      |
-| Google Cloud       | Commands setting `GOOGLE_SERVICE_ACCOUNT_KEY`, and API keys                                                                                                                                                                                                      |
-| GitHub             | Personal access tokens (old and new), OAuth access tokens (app and user), app installation tokens, and refresh tokens                                                                                                                                            |
-| GitLab             | Personal, deploy, runner, CI/CD job, feed, SCIM, agent and OAuth tokens                                                                                                                                                                                          |
-| AI providers       | Anthropic, OpenAI, OpenRouter, Groq, xAI, Perplexity, Pinecone, LangSmith and Hugging Face keys                                                                                                                                                                  |
-| Slack              | Bot, user, app and config tokens, and webhook URLs                                                                                                                                                                                                               |
-| Stripe             | Live, test and restricted keys                                                                                                                                                                                                                                   |
-| Package registries | npm, PyPI, RubyGems, Clojars, Docker Hub and Artifactory tokens                                                                                                                                                                                                  |
-| HashiCorp          | Commands setting `NOMAD_TOKEN`, `CONSUL_HTTP_TOKEN` or `VAULT_TOKEN`, passing `-token` to `nomad` or `consul`, or sending an `X-Nomad-Token`, `X-Consul-Token` or `X-Vault-Token` header, each with the token itself rather than a reference like `$NOMAD_TOKEN` |
-| Infrastructure     | DigitalOcean, Terraform Cloud, HashiCorp Vault, Fly.io, Heroku, Cloudflare origin CA, Databricks, PlanetScale, Supabase, Tailscale, Dynatrace, Grafana, Sentry, Doppler and OpenShift tokens                                                                     |
-| Other services     | Netlify, Pulumi, Atlassian, Linear, Notion, Postman, Shopify, SendGrid, Brevo, Square, EasyPost, Duffel, Frame.io, ReadMe, Prefect, Infracost and Telegram tokens, Discord and Microsoft Teams webhooks, 1Password service account tokens and age secret keys    |
-| Atuin              | `atuin login`, which takes your password and encryption key as arguments                                                                                                                                                                                         |
+| Service            | Matches                                                                                                                                                                                                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS                | Access key IDs, commands setting `AWS_SECRET_ACCESS_KEY` or `AWS_SESSION_TOKEN`, and Amazon Bedrock API keys                                                                                                                                                                                                     |
+| Azure              | Commands setting `AZURE_*_KEY`, and Entra ID client secrets                                                                                                                                                                                                                                                      |
+| Google Cloud       | Commands setting `GOOGLE_SERVICE_ACCOUNT_KEY`, API keys and OAuth client secrets                                                                                                                                                                                                                                 |
+| GitHub             | Personal access tokens (old and new), OAuth access tokens (app and user), app installation tokens, and refresh tokens                                                                                                                                                                                            |
+| GitLab             | Personal, deploy, runner, CI/CD job, feed, SCIM, agent and OAuth tokens                                                                                                                                                                                                                                          |
+| AI providers       | Anthropic, OpenAI, OpenRouter, Groq, xAI, Perplexity, Pinecone, LangSmith, Hugging Face and Fireworks AI keys, and other keys with the `sk-` prefix                                                                                                                                                              |
+| Slack              | Bot, user, app and config tokens, and webhook URLs                                                                                                                                                                                                                                                               |
+| Stripe             | Live, test and restricted keys                                                                                                                                                                                                                                                                                   |
+| Package registries | npm, PyPI, RubyGems, Clojars, Docker Hub and Artifactory tokens                                                                                                                                                                                                                                                  |
+| HashiCorp          | Commands setting `NOMAD_TOKEN`, `CONSUL_HTTP_TOKEN` or `VAULT_TOKEN`, passing `-token` to `nomad` or `consul`, or sending an `X-Nomad-Token`, `X-Consul-Token` or `X-Vault-Token` header, each with the token itself rather than a reference like `$NOMAD_TOKEN`                                                 |
+| Kubernetes         | `kubectl` commands that create, patch, replace or edit a secret                                                                                                                                                                                                                                                  |
+| Infrastructure     | DigitalOcean, Terraform Cloud, HashiCorp Vault, Fly.io, Heroku, Cloudflare origin CA, Databricks, PlanetScale, Supabase, Tailscale, Tigris, Dynatrace, Grafana, Sentry, Doppler and OpenShift tokens                                                                                                             |
+| Other services     | Netlify, Pulumi, Atlassian, Linear, Notion, Postman, Shopify, SendGrid, Brevo, Square, EasyPost, Duffel, Frame.io, ReadMe, Prefect, Infracost, PostHog, Resend, Firecrawl and Telegram tokens, Discord and Microsoft Teams webhooks, 1Password service account tokens, age secret keys and Phoenix signed tokens |
+| Atuin              | `atuin login`, which takes your password and encryption key as arguments, and Atuin Hub API tokens                                                                                                                                                                                                               |
 
 Many of these come from the rules of [gitleaks](https://github.com/gitleaks/gitleaks). For the exact expressions, see [`secrets.rs`](https://github.com/atuinsh/atuin/blob/main/crates/atuin-common/src/secrets.rs).
 
@@ -4207,11 +4208,11 @@ Create an account on the configured sync server.
 atuin account register -u <USERNAME> -e <EMAIL> -p <PASSWORD>
 ```
 
-| Flag              | Description                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| `--username`/`-u` | Your desired username. Must be unique, alphanumerics and hyphens only                                           |
-| `--email`/`-e`    | Used only for important notifications, such as security issues                                                  |
-| `--password`/`-p` | Omit this and Atuin asks for it instead, keeping it out of your shell history. Pass `-` to read it from `stdin` |
+| Flag              | Description                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--username`/`-u` | Your desired username. Must be unique, alphanumerics and hyphens only                                                 |
+| `--email`/`-e`    | Used only for important notifications, such as security issues                                                        |
+| `--password`/`-p` | Omit this and Atuin asks for it twice instead, keeping it out of your shell history. Pass `-` to read it from `stdin` |
 
 Registering logs you in and generates your encryption key. Save the key — see [`atuin key`](https://docs.atuin.sh/latest/reference/sync/#key).
 
@@ -4257,7 +4258,7 @@ atuin account change-password
 | Flag                      | Description                                                  |
 | ------------------------- | ------------------------------------------------------------ |
 | `--current-password`/`-c` | Omit and Atuin asks for it                                   |
-| `--new-password`/`-n`     | Omit and Atuin asks for it                                   |
+| `--new-password`/`-n`     | Omit and Atuin asks for it twice                             |
 | `--totp-code`/`-t`        | Your two-factor authentication code, if your account has 2FA |
 
 This changes your account password only. Your encryption key is unaffected, and other machines stay logged in.
@@ -4701,6 +4702,23 @@ fish supports multiple history sessions, so the importer will default to the `fi
 
 Not all of the data in the fish history is preserved, some data about filenames used for each command aren't used by Atuin, so it's discarded.
 
+## `mcfly`
+
+The [McFly](https://github.com/cantino/mcfly) importer reads McFly's SQLite database, `history.db`. It looks for the file in the same places as McFly, in this order:
+
+- `$HOME/.mcfly/history.db`
+- On Linux and other Unix systems, `$XDG_DATA_HOME/mcfly/history.db` or `$HOME/.local/share/mcfly/history.db`
+- On macOS, `$HOME/Library/Application Support/McFly/history.db`
+- On Windows, `$APPDATA\McFly\data\history.db`, then `$LOCALAPPDATA\McFly\data\history.db`
+
+For McFly users, `$HISTFILE` names the shell's own history file, so this importer doesn't read it. To import a database from another location, pass its path with `--file`:
+
+```
+atuin import mcfly --file /path/to/history.db
+```
+
+On its first run, McFly copies the shell's history file into its database without the directory or exit code of each command. Atuin imports those commands with an unknown directory and exit code.
+
 ## nu
 
 This importer reads from Nushell's text history format, which is stored in `$XDG_CONFIG_HOME/nushell/history.txt` or `$HOME/.config/nushell/history.txt`. The filename can't be set otherwise.
@@ -4843,6 +4861,7 @@ Each JSON match has these fields:
 | `--reverse`      | Reverse the order of the output (default: true)                               |
 | `--format`       | Specify the formatting of a command (see below)                               |
 | `--print0`       | Terminate the output with a null, for better multiline support                |
+| `--style`        | Print each entry as JSON instead (see below)                                  |
 
 ## Format
 
@@ -4860,6 +4879,32 @@ Supported variables
 {command}, {directory}, {duration}, {user}, {host}, {author}, {intent}, {exit},
 {time}, {session}, and {uuid}
 ```
+
+## JSON
+
+`--style json` prints one JSON array of entries, and `--style ndjson` prints one entry per line. `atuin history last` and `atuin search` take the same flag.
+
+```
+atuin history list --style ndjson | jq -r 'select(.exit != 0) | .command'
+```
+
+Each entry has these fields:
+
+| Field         | Meaning                                                               |
+| ------------- | --------------------------------------------------------------------- |
+| `id`          | The entry's ID                                                        |
+| `timestamp`   | When the command started, in RFC 3339 and UTC                         |
+| `duration_ns` | How long it ran, in nanoseconds, or `-1` while it's running           |
+| `exit`        | Its exit code, or `-1` while it's running                             |
+| `command`     | The command line                                                      |
+| `cwd`         | The directory it ran in                                               |
+| `session`     | The shell session it ran in                                           |
+| `hostname`    | The `host:user` it ran as                                             |
+| `author`      | Who ran it: the user, or an agent's name                              |
+| `intent`      | Why an agent ran it, or `null`                                        |
+| `deleted_at`  | When it was deleted, or `null`                                        |
+| `shell`       | The shell it ran in, or `null`                                        |
+| `author_kind` | `user` or `agent` when whatever recorded it said so, otherwise `null` |
 
 # history prune
 
@@ -4898,8 +4943,15 @@ Atuin search supports wildcards, with either the `*` or `%` character. By defaul
 | `--delete-it-all`    | Delete all shell history                                                                                                                                                         |
 | `--reverse`          | Reverse order of search results, oldest first                                                                                                                                    |
 | `--format`/`-f`      | Available variables: {command}, {directory}, {duration}, {user}, {host}, {time}, {exit} and {relativetime}. Example: --format "{time} - [{duration}] - {directory}$\\t{command}" |
+| `--style`            | Print each match as JSON: `json` for one array, `ndjson` for one per line. See [history list](https://docs.atuin.sh/latest/reference/list/#json) for the fields                  |
 | `--inline-height`    | Set the maximum number of lines Atuin's interface should take up                                                                                                                 |
 | `--help`/`-h`        | Print help                                                                                                                                                                       |
+
+## Dates for `--before` and `--after`
+
+Both accept absolute dates (`2021-04-01`, `2021-04-01T15:00:00`) and relative ones (`yesterday 3pm`, `2 hours ago`).
+
+Slash-separated dates are read **day first**, so `01/04/2021` means 1 April 2021, not 4 January. This isn't configurable: the [`dialect`](https://docs.atuin.sh/latest/configuration/config/#dialect) setting applies to the [`stats`](https://docs.atuin.sh/latest/reference/stats/index.md) command only. Prefer the unambiguous `YYYY-MM-DD` form.
 
 ## `atuin search -i`
 
@@ -4928,7 +4980,7 @@ atuin search --exit 1 --exit 2
 atuin search --exclude-exit 0 --exclude-exit 130
 
 # Search for all commands, that failed, from the current dir, and were ran before April 1st 2021
-atuin search --exclude-exit 0 --before 01/04/2021 --cwd .
+atuin search --exclude-exit 0 --before 2021-04-01 --cwd .
 
 # Search for all commands, beginning with cargo, that exited successfully, and were ran after yesterday at 3pm
 atuin search --exit 0 --after "yesterday 3pm" cargo
@@ -5285,7 +5337,7 @@ MySQL is currently considered a tier-two database meaning that, although we supp
 
 ### Keeping the password in a file
 
-Instead of writing the password into `db_uri`, you can keep it in a file, such as a [Docker](https://docs.atuin.sh/latest/self-hosting/docker/#keeping-the-password-in-a-secret) or [Kubernetes](https://docs.atuin.sh/latest/self-hosting/kubernetes/#keeping-the-password-in-a-secret) secret, and point `db_password_file` at it:
+Instead of writing the password into `db_uri`, you can keep it in a file, such as a [Docker](https://docs.atuin.sh/latest/self-hosting/docker/index.md) or [Kubernetes](https://docs.atuin.sh/latest/self-hosting/kubernetes/index.md) secret, and point `db_password_file` at it:
 
 ```
 db_uri="postgres://user@hostname/database"
